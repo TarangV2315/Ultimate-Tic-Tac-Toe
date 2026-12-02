@@ -1,0 +1,92 @@
+<resources>
+    <string name="app_name">Ultimate Tic-Tac-Toe</string>
+    <string name="privacy_policy_url">https://example.com/ultimate-tic-tac-toe/privacy-policy</string>
+
+    <!-- Navigation & Common -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_rules">How to play</string>
+    <string name="cd_sound_on">Mute sound effects</string>
+    <string name="cd_sound_off">Unmute sound effects</string>
+    <string name="cd_restart">Restart match</string>
+    <string name="cd_app_emblem">Ultimate Tic-Tac-Toe emblem</string>
+
+    <!-- Home Screen -->
+    <string name="home_subtitle">9 grids. 1 master strategy.</string>
+    <string name="resume_match_title">Match in Progress</string>
+    <string name="resume_match_cta">Resume</string>
+    <string name="discard_match_cta">Discard</string>
+    <string name="setup_section_title">New Match Setup</string>
+    <string name="game_mode_label">Game Mode</string>
+    <string name="mode_vs_cpu">vs CPU</string>
+    <string name="mode_local_2p">2P Local</string>
+    <string name="symbol_choice_label">Your Symbol</string>
+    <string name="symbol_x_option">X (Moves 1st)</string>
+    <string name="symbol_o_option">O (Moves 2nd)</string>
+    <string name="difficulty_label">CPU Difficulty</string>
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_medium">Medium</string>
+    <string name="difficulty_hard">Hard</string>
+    <string name="start_new_match">Start New Match</string>
+    <string name="stats_preview_title">Career Record (vs CPU)</string>
+    <string name="stats_empty_tip">Complete your first match against the CPU to start tracking wins and streaks.</string>
+
+    <!-- Game Screen -->
+    <string name="status_free_move">Free Move • Play in Any Open Grid</string>
+    <string name="status_play_in_grid">Play in %1$s Grid</string>
+    <string name="status_your_turn">Your Turn (%1$s)</string>
+    <string name="status_cpu_thinking">CPU Thinking (%1$s)…</string>
+    <string name="status_player_turn">Player %1$s\'s Turn</string>
+    <string name="status_you_win">Victory! You Win</string>
+    <string name="status_cpu_wins">CPU Wins the Match</string>
+    <string name="status_player_wins">Player %1$s Wins!</string>
+    <string name="status_master_draw">Master Board Draw</string>
+    <string name="first_move_center_hint">Opening move is locked to the Center grid</string>
+    <string name="play_again">Play Again</string>
+    <string name="back_to_home">Home</string>
+    <string name="restart_dialog_title">Restart Match?</string>
+    <string name="restart_dialog_body">This will start a fresh match and replace your current board.</string>
+    <string name="restart_confirm">Restart</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Rules Dialog -->
+    <string name="rules_title">How to Play Ultimate Tic-Tac-Toe</string>
+    <string name="rules_point_1_title">1. Center-Start Rule</string>
+    <string name="rules_point_1_body">Every match begins in the Center sub-board. X always moves first.</string>
+    <string name="rules_point_2_title">2. Forced Grid Switching</string>
+    <string name="rules_point_2_body">The cell you pick inside a sub-board dictates which sub-board on the Master Grid your opponent must play in next.</string>
+    <string name="rules_point_3_title">3. Free Move Edge Case</string>
+    <string name="rules_point_3_body">If you are sent to a sub-board that is already won or drawn, you get a Free Move and may play in any open cell on any unfinished sub-board.</string>
+    <string name="rules_point_4_title">4. Winning the Match</string>
+    <string name="rules_point_4_body">Win a sub-board with 3 in a row to claim it. Win 3 sub-boards in a row on the Master Grid to win the match!</string>
+    <string name="got_it">Got It</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings &amp; Stats</string>
+    <string name="settings_appearance_section">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Material You Dynamic Color</string>
+    <string name="settings_dynamic_color_desc">Adapt accent colors from your wallpaper (Android 12+)</string>
+    <string name="settings_feedback_section">Audio &amp; Haptics</string>
+    <string name="settings_sound">Sound Effects</string>
+    <string name="settings_sound_desc">Play subtle tones for moves, captures, and wins</string>
+    <string name="settings_haptics">Haptic Feedback</string>
+    <string name="settings_haptics_desc">Vibrate gently on cell taps and captures</string>
+    <string name="settings_stats_section">Match Statistics</string>
+    <string name="settings_privacy_section">Privacy &amp; Data</string>
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="privacy_policy_subtitle">Open online privacy policy in browser</string>
+    <string name="offline_privacy_title">Offline Privacy Summary</string>
+    <string name="offline_privacy_subtitle">Zero personal data collected or transmitted</string>
+    <string name="offline_privacy_dialog_body">Ultimate Tic-Tac-Toe runs 100% offline. No personal information, analytics, device identifiers, or gameplay logs are ever collected, shared, or sent off your device. All saved games, stats, and preferences stay strictly in local app storage.</string>
+    <string name="delete_all_data_title">Delete All Local Data</string>
+    <string name="delete_all_data_subtitle">Erase saved games, match statistics, and preferences</string>
+    <string name="delete_all_data_dialog_title">Delete All Local Data?</string>
+    <string name="delete_all_data_dialog_body">This permanently deletes your in-progress game, all CPU and local match statistics, and resets all preferences to defaults. This action cannot be undone.</string>
+    <string name="delete_confirm">Delete Everything</string>
+    <string name="data_deleted_snackbar">All local data has been erased.</string>
+    <string name="app_version_footer">Ultimate Tic-Tac-Toe • Version %1$s</string>
+</resources>
