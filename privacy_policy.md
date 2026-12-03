@@ -34,5 +34,4 @@ Uninstall: Uninstalling the App removes its private local storage directory from
 If future versions introduce any new features that affect data handling, this Privacy Policy will be updated with a revised effective date prior to release.
 10. Contact Us
 If you have questions about this Privacy Policy or the App's privacy practices, please contact: vadalikarlata@gmail.com
-
-https://github.com/TarangV2315/Ultimate-Tic-Tac-Toe/deployments/github-pages
+https://github.com/TarangV2315/Ultimate-Tic-Tac-Toe/blob/main/privacy_policy.md
