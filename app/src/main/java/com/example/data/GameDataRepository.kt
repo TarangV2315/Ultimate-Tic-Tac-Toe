@@ -12,6 +12,7 @@ import com.example.domain.model.GameMode
 import com.example.domain.model.Player
 import com.example.domain.model.UltimateBoardState
 import java.io.IOException
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -44,6 +45,14 @@ class GameDataRepository(private val dataStore: DataStore<Preferences>) {
       runCatching { json.decodeFromString<UltimateBoardState>(raw) }.getOrNull()
     }
 
+  val savedGameSlotsFlow: Flow<List<SavedGameSlot>> =
+    preferencesFlow.map { prefs ->
+      val raw = prefs[KEY_SAVED_GAMES_LIST] ?: return@map emptyList()
+      runCatching { json.decodeFromString<List<SavedGameSlot>>(raw) }
+        .getOrDefault(emptyList())
+        .sortedByDescending { it.savedAtMillis }
+    }
+
   val matchStatsFlow: Flow<MatchStats> =
     preferencesFlow.map { prefs ->
       val raw = prefs[KEY_MATCH_STATS] ?: return@map MatchStats()
@@ -68,6 +77,60 @@ class GameDataRepository(private val dataStore: DataStore<Preferences>) {
 
   suspend fun clearInProgressGame() {
     dataStore.edit { prefs -> prefs.remove(KEY_SAVED_GAME) }
+  }
+
+  suspend fun saveGameSlot(
+    title: String,
+    state: UltimateBoardState,
+    existingSlotId: String? = null,
+    savedAtMillis: Long = System.currentTimeMillis(),
+  ): SavedGameSlot {
+    val cleanTitle = title.trim().ifEmpty { defaultSlotTitle(state) }.take(MAX_SLOT_TITLE_LENGTH)
+    val slotId = existingSlotId ?: UUID.randomUUID().toString()
+    val newSlot =
+      SavedGameSlot(
+        id = slotId,
+        title = cleanTitle,
+        boardState = state,
+        savedAtMillis = savedAtMillis,
+      )
+
+    dataStore.edit { prefs ->
+      val current =
+        prefs[KEY_SAVED_GAMES_LIST]?.let {
+          runCatching { json.decodeFromString<List<SavedGameSlot>>(it) }.getOrNull()
+        } ?: emptyList()
+
+      val updated =
+        (listOf(newSlot) + current.filterNot { it.id == slotId })
+          .sortedByDescending { it.savedAtMillis }
+          .take(MAX_SAVED_SLOTS)
+
+      prefs[KEY_SAVED_GAMES_LIST] = json.encodeToString(updated)
+    }
+    return newSlot
+  }
+
+  suspend fun deleteSavedGameSlot(slotId: String) {
+    dataStore.edit { prefs ->
+      val current =
+        prefs[KEY_SAVED_GAMES_LIST]?.let {
+          runCatching { json.decodeFromString<List<SavedGameSlot>>(it) }.getOrNull()
+        } ?: return@edit
+      val remaining = current.filterNot { it.id == slotId }
+      if (remaining.isEmpty()) {
+        prefs.remove(KEY_SAVED_GAMES_LIST)
+      } else {
+        prefs[KEY_SAVED_GAMES_LIST] = json.encodeToString(remaining)
+      }
+    }
+  }
+
+  suspend fun deleteAllSavedGames() {
+    dataStore.edit { prefs ->
+      prefs.remove(KEY_SAVED_GAME)
+      prefs.remove(KEY_SAVED_GAMES_LIST)
+    }
   }
 
   suspend fun updatePreferences(transform: (UserPreferences) -> UserPreferences) {
@@ -123,11 +186,21 @@ class GameDataRepository(private val dataStore: DataStore<Preferences>) {
   }
 
   /**
-   * Play Store Compliance: Permanently wipes all locally stored games, match statistics,
+   * Permanently wipes all locally stored active games, saved game slots, match statistics,
    * and user preferences, returning the app cleanly to its initial state.
    */
   suspend fun deleteAllLocalData() {
     dataStore.edit { prefs -> prefs.clear() }
+  }
+
+  private fun defaultSlotTitle(state: UltimateBoardState): String {
+    val modeLabel =
+      if (state.gameMode == GameMode.VS_CPU) {
+        "vs CPU (${state.difficulty.name.lowercase().replaceFirstChar { it.uppercase() }})"
+      } else {
+        "2P Local"
+      }
+    return "$modeLabel • Move ${state.moveCount}"
   }
 
   private fun updateDifficultyStats(
@@ -155,7 +228,10 @@ class GameDataRepository(private val dataStore: DataStore<Preferences>) {
   }
 
   companion object {
+    private const val MAX_SAVED_SLOTS = 20
+    private const val MAX_SLOT_TITLE_LENGTH = 48
     private val KEY_SAVED_GAME = stringPreferencesKey("saved_game_json")
+    private val KEY_SAVED_GAMES_LIST = stringPreferencesKey("saved_games_list_json")
     private val KEY_MATCH_STATS = stringPreferencesKey("match_stats_json")
     private val KEY_USER_PREFERENCES = stringPreferencesKey("user_preferences_json")
   }

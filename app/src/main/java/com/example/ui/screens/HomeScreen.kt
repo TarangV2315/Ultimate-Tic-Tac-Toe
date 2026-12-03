@@ -28,18 +28,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SmartToy
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +54,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -69,9 +74,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.MatchStats
+import com.example.data.SavedGameSlot
 import com.example.domain.model.Difficulty
 import com.example.domain.model.GameMode
 import com.example.domain.model.Player
@@ -80,6 +87,8 @@ import com.example.ui.GameUiAction
 import com.example.ui.UltimateTttUiState
 import com.example.ui.components.HowToPlayDialog
 import com.example.ui.theme.LocalGameColors
+import java.text.DateFormat
+import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,10 +99,43 @@ fun HomeScreen(
   onNavigateToSettings: () -> Unit,
 ) {
   var showRulesDialog by remember { mutableStateOf(false) }
+  var showClearSavedGamesConfirm by remember { mutableStateOf(false) }
   val gridLineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
 
   if (showRulesDialog) {
     HowToPlayDialog(onDismiss = { showRulesDialog = false })
+  }
+
+  if (showClearSavedGamesConfirm) {
+    AlertDialog(
+      onDismissRequest = { showClearSavedGamesConfirm = false },
+      icon = {
+        Icon(
+          imageVector = Icons.Rounded.DeleteSweep,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error,
+        )
+      },
+      title = { Text(text = stringResource(R.string.clear_saved_games_dialog_title)) },
+      text = { Text(text = stringResource(R.string.clear_saved_games_dialog_body)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            showClearSavedGamesConfirm = false
+            onAction(GameUiAction.DeleteAllSavedGames)
+          },
+          colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+          modifier = Modifier.testTag("confirm_clear_saved_games_button"),
+        ) {
+          Text(text = stringResource(R.string.clear_saved_games))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showClearSavedGamesConfirm = false }) {
+          Text(text = stringResource(R.string.cancel))
+        }
+      },
+    )
   }
 
   Scaffold(
@@ -173,6 +215,15 @@ fun HomeScreen(
                 },
                 onDiscard = { onAction(GameUiAction.DiscardSavedMatch) },
               )
+              LocalSavedGamesSection(
+                savedSlots = uiState.savedGameSlots,
+                onLoadSlot = { slot ->
+                  onAction(GameUiAction.LoadSavedGameSlot(slot))
+                  onNavigateToGame()
+                },
+                onDeleteSlot = { slotId -> onAction(GameUiAction.DeleteSavedGameSlot(slotId)) },
+                onClearAllRequest = { showClearSavedGamesConfirm = true },
+              )
               CareerStatsStrip(stats = uiState.stats)
             }
             Column(
@@ -214,6 +265,15 @@ fun HomeScreen(
                 onAction(GameUiAction.StartNewMatch)
                 onNavigateToGame()
               },
+            )
+            LocalSavedGamesSection(
+              savedSlots = uiState.savedGameSlots,
+              onLoadSlot = { slot ->
+                onAction(GameUiAction.LoadSavedGameSlot(slot))
+                onNavigateToGame()
+              },
+              onDeleteSlot = { slotId -> onAction(GameUiAction.DeleteSavedGameSlot(slotId)) },
+              onClearAllRequest = { showClearSavedGamesConfirm = true },
             )
             CareerStatsStrip(stats = uiState.stats)
             Spacer(modifier = Modifier.height(12.dp))
@@ -583,6 +643,145 @@ private fun CareerStatsStrip(stats: MatchStats) {
           StatPill(label = "Best Streak", value = stats.overallBestStreak.toString())
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun LocalSavedGamesSection(
+  savedSlots: List<SavedGameSlot>,
+  onLoadSlot: (SavedGameSlot) -> Unit,
+  onDeleteSlot: (String) -> Unit,
+  onClearAllRequest: () -> Unit,
+) {
+  Card(
+    modifier = Modifier.fillMaxWidth().testTag("local_saved_games_section"),
+    shape = RoundedCornerShape(20.dp),
+    colors =
+      CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
+      ),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+  ) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.Bookmarks,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp),
+          )
+          Text(
+            text = stringResource(R.string.saved_games_section_title),
+            style = MaterialTheme.typography.titleSmall,
+          )
+        }
+        if (savedSlots.isNotEmpty()) {
+          TextButton(
+            onClick = onClearAllRequest,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("clear_all_saved_games_button"),
+          ) {
+            Text(text = stringResource(R.string.clear_saved_games))
+          }
+        }
+      }
+
+      if (savedSlots.isEmpty()) {
+        Text(
+          text = stringResource(R.string.saved_games_empty),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      } else {
+        savedSlots.forEachIndexed { index, slot ->
+          if (index > 0) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+          }
+          SavedGameSlotRow(
+            slot = slot,
+            onLoad = { onLoadSlot(slot) },
+            onDelete = { onDeleteSlot(slot.id) },
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun SavedGameSlotRow(
+  slot: SavedGameSlot,
+  onLoad: () -> Unit,
+  onDelete: () -> Unit,
+) {
+  val dateLabel =
+    remember(slot.savedAtMillis) {
+      DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+        .format(Date(slot.savedAtMillis))
+    }
+  val state = slot.boardState
+  val statusLabel =
+    when {
+      state.isDraw -> "Draw"
+      state.winner != null -> "${state.winner.name} Won"
+      else -> "Turn: ${state.currentPlayer.name}"
+    }
+
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Column(
+      modifier = Modifier.weight(1f),
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      Text(
+        text = slot.title,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Text(
+        text = "Move ${state.moveCount} • $statusLabel • $dateLabel",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+
+    FilledTonalButton(
+      onClick = onLoad,
+      modifier = Modifier.heightIn(min = 48.dp).testTag("load_saved_slot_${slot.id}"),
+      shape = RoundedCornerShape(12.dp),
+    ) {
+      Text(text = stringResource(R.string.load_saved_game))
+    }
+
+    IconButton(
+      onClick = onDelete,
+      modifier =
+        Modifier.minimumInteractiveComponentSize().testTag("delete_saved_slot_${slot.id}"),
+    ) {
+      Icon(
+        imageVector = Icons.Rounded.DeleteOutline,
+        contentDescription = stringResource(R.string.delete_saved_game),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
   }
 }

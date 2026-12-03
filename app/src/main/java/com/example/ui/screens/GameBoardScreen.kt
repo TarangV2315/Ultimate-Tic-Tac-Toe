@@ -28,20 +28,28 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,9 +68,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.example.R
+import com.example.data.MusicStyle
 import com.example.domain.model.GameMode
 import com.example.domain.model.Player
 import com.example.domain.model.UltimateBoardState
@@ -82,11 +92,62 @@ fun GameBoardScreen(
 ) {
   val board = uiState.activeGame
   val soundEnabled = uiState.preferences.soundEnabled
+  val musicEnabled = uiState.preferences.musicEnabled
+  val musicStyle = uiState.preferences.musicStyle
   var showRulesDialog by remember { mutableStateOf(false) }
   var showRestartConfirm by remember { mutableStateOf(false) }
+  var showMusicMenu by remember { mutableStateOf(false) }
+  var showSaveDialog by remember { mutableStateOf(false) }
+  var saveTitleInput by remember { mutableStateOf("") }
 
   if (showRulesDialog) {
     HowToPlayDialog(onDismiss = { showRulesDialog = false })
+  }
+
+  if (showSaveDialog) {
+    AlertDialog(
+      onDismissRequest = { showSaveDialog = false },
+      icon = {
+        Icon(
+          imageVector = Icons.Rounded.BookmarkAdd,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+        )
+      },
+      title = { Text(text = stringResource(R.string.save_game_dialog_title)) },
+      text = {
+        OutlinedTextField(
+          value = saveTitleInput,
+          onValueChange = { saveTitleInput = it.take(48) },
+          label = { Text(text = stringResource(R.string.save_game_name_label)) },
+          placeholder = { Text(text = stringResource(R.string.save_game_name_hint)) },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth().testTag("save_game_name_input"),
+        )
+      },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            showSaveDialog = false
+            onAction(GameUiAction.SaveCurrentGameLocally(saveTitleInput))
+            saveTitleInput = ""
+          },
+          modifier = Modifier.testTag("confirm_save_game_button"),
+        ) {
+          Text(text = stringResource(R.string.save_confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(
+          onClick = {
+            showSaveDialog = false
+            saveTitleInput = ""
+          }
+        ) {
+          Text(text = stringResource(R.string.cancel))
+        }
+      },
+    )
   }
 
   if (showRestartConfirm) {
@@ -141,15 +202,87 @@ fun GameBoardScreen(
             Text(
               text = modeTitle,
               style = MaterialTheme.typography.titleMedium,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
             )
             Text(
               text = "Move #${board.moveCount}",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 1,
             )
           }
         },
         actions = {
+          IconButton(
+            onClick = {
+              saveTitleInput = ""
+              showSaveDialog = true
+            },
+            modifier = Modifier.minimumInteractiveComponentSize().testTag("save_game_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.BookmarkAdd,
+              contentDescription = stringResource(R.string.cd_save_game),
+            )
+          }
+          Box {
+            IconButton(
+              onClick = { showMusicMenu = true },
+              modifier = Modifier.minimumInteractiveComponentSize().testTag("game_music_menu_button"),
+            ) {
+              Icon(
+                imageVector =
+                  if (musicEnabled) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff,
+                contentDescription = stringResource(R.string.cd_music_menu),
+              )
+            }
+            DropdownMenu(
+              expanded = showMusicMenu,
+              onDismissRequest = { showMusicMenu = false },
+            ) {
+              DropdownMenuItem(
+                text = { Text(text = stringResource(R.string.music_soft_piano)) },
+                leadingIcon = {
+                  if (musicEnabled && musicStyle == MusicStyle.SOFT_PIANO) {
+                    Icon(imageVector = Icons.Rounded.Check, contentDescription = null)
+                  }
+                },
+                onClick = {
+                  showMusicMenu = false
+                  onAction(GameUiAction.SetMusicStyle(MusicStyle.SOFT_PIANO))
+                },
+                modifier = Modifier.testTag("game_music_soft_piano"),
+              )
+              DropdownMenuItem(
+                text = { Text(text = stringResource(R.string.music_slow_jazz)) },
+                leadingIcon = {
+                  if (musicEnabled && musicStyle == MusicStyle.SLOW_JAZZ) {
+                    Icon(imageVector = Icons.Rounded.Check, contentDescription = null)
+                  }
+                },
+                onClick = {
+                  showMusicMenu = false
+                  onAction(GameUiAction.SetMusicStyle(MusicStyle.SLOW_JAZZ))
+                },
+                modifier = Modifier.testTag("game_music_slow_jazz"),
+              )
+              HorizontalDivider()
+              DropdownMenuItem(
+                text = { Text(text = stringResource(R.string.music_off)) },
+                leadingIcon = {
+                  if (!musicEnabled) {
+                    Icon(imageVector = Icons.Rounded.Check, contentDescription = null)
+                  }
+                },
+                onClick = {
+                  showMusicMenu = false
+                  onAction(GameUiAction.SetMusicEnabled(false))
+                },
+                modifier = Modifier.testTag("game_music_off"),
+              )
+            }
+          }
           IconButton(
             onClick = { onAction(GameUiAction.ToggleSoundEnabled) },
             modifier = Modifier.minimumInteractiveComponentSize().testTag("sound_toggle_button"),

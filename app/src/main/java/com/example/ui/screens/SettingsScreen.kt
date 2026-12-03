@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -69,9 +70,11 @@ import com.example.BuildConfig
 import com.example.R
 import com.example.data.DifficultyStats
 import com.example.data.MatchStats
+import com.example.data.MusicStyle
 import com.example.data.ThemePreference
 import com.example.ui.GameUiAction
 import com.example.ui.UltimateTttUiState
+import com.example.update.AppUpdateUiStatus
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,6 +82,9 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
   uiState: UltimateTttUiState,
   onAction: (GameUiAction) -> Unit,
+  appUpdateStatus: AppUpdateUiStatus = AppUpdateUiStatus.Idle,
+  onCheckForUpdates: () -> Unit = {},
+  onCompleteUpdate: () -> Unit = {},
   onNavigateBack: () -> Unit,
 ) {
   val context = LocalContext.current
@@ -216,6 +222,38 @@ fun SettingsScreen(
         // Audio & Haptics Section
         SectionCard(title = stringResource(R.string.settings_feedback_section)) {
           SwitchRow(
+            title = stringResource(R.string.settings_music),
+            subtitle = stringResource(R.string.settings_music_desc),
+            checked = prefs.musicEnabled,
+            onCheckedChange = { onAction(GameUiAction.SetMusicEnabled(it)) },
+            testTag = "settings_music_switch",
+          )
+          Text(
+            text = stringResource(R.string.settings_music_style),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            MusicStyle.entries.forEachIndexed { idx, style ->
+              val label =
+                when (style) {
+                  MusicStyle.SOFT_PIANO -> stringResource(R.string.music_soft_piano)
+                  MusicStyle.SLOW_JAZZ -> stringResource(R.string.music_slow_jazz)
+                }
+              SegmentedButton(
+                selected = prefs.musicStyle == style,
+                onClick = { onAction(GameUiAction.SetMusicStyle(style)) },
+                shape = SegmentedButtonDefaults.itemShape(index = idx, count = 2),
+                modifier =
+                  Modifier.heightIn(min = 48.dp)
+                    .testTag("music_style_${style.name.lowercase()}"),
+              ) {
+                Text(text = label)
+              }
+            }
+          }
+          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+          SwitchRow(
             title = stringResource(R.string.settings_sound),
             subtitle = stringResource(R.string.settings_sound_desc),
             checked = prefs.soundEnabled,
@@ -310,6 +348,76 @@ fun SettingsScreen(
 
           HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
+          val updateSubtitle =
+            when (appUpdateStatus) {
+              AppUpdateUiStatus.Checking -> stringResource(R.string.app_updates_checking)
+              AppUpdateUiStatus.Downloading -> stringResource(R.string.app_updates_downloading)
+              AppUpdateUiStatus.DownloadedReadyToInstall ->
+                stringResource(R.string.app_updates_ready)
+              AppUpdateUiStatus.UpToDate -> stringResource(R.string.app_updates_up_to_date)
+              AppUpdateUiStatus.PlayServiceUnavailable ->
+                stringResource(R.string.app_updates_unavailable)
+              AppUpdateUiStatus.Idle ->
+                stringResource(
+                  R.string.app_updates_subtitle,
+                  BuildConfig.VERSION_NAME,
+                  BuildConfig.VERSION_CODE,
+                )
+            }
+
+          Row(
+            modifier =
+              Modifier.fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .clickable {
+                  if (appUpdateStatus == AppUpdateUiStatus.DownloadedReadyToInstall) {
+                    onCompleteUpdate()
+                  } else {
+                    onCheckForUpdates()
+                  }
+                }
+                .padding(vertical = 4.dp)
+                .testTag("check_app_updates_button"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Row(
+              modifier = Modifier.weight(1f),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.SystemUpdate,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+              )
+              Column {
+                Text(
+                  text = stringResource(R.string.app_updates_title),
+                  style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                  text = updateSubtitle,
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+            if (appUpdateStatus == AppUpdateUiStatus.DownloadedReadyToInstall) {
+              TextButton(onClick = onCompleteUpdate) {
+                Text(text = stringResource(R.string.app_updates_restart))
+              }
+            }
+          }
+
+          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+          Text(
+            text = stringResource(R.string.delete_all_data_subtitle),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+
           OutlinedButton(
             onClick = { showDeleteConfirmDialog = true },
             modifier =
@@ -332,7 +440,12 @@ fun SettingsScreen(
         }
 
         Text(
-          text = stringResource(R.string.app_version_footer, BuildConfig.VERSION_NAME),
+          text =
+            stringResource(
+              R.string.app_version_footer,
+              BuildConfig.VERSION_NAME,
+              BuildConfig.VERSION_CODE,
+            ),
           style = MaterialTheme.typography.labelMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp),

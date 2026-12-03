@@ -3,6 +3,7 @@ package com.example.data
 import com.example.domain.model.Difficulty
 import com.example.domain.model.GameMode
 import com.example.domain.model.Player
+import com.example.domain.model.UltimateBoardState
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -10,6 +11,12 @@ enum class ThemePreference {
   SYSTEM,
   LIGHT,
   DARK,
+}
+
+@Serializable
+enum class MusicStyle {
+  SOFT_PIANO,
+  SLOW_JAZZ,
 }
 
 @Serializable
@@ -21,6 +28,8 @@ data class UserPreferences(
   val useDynamicColor: Boolean = false,
   val soundEnabled: Boolean = true,
   val hapticsEnabled: Boolean = true,
+  val musicEnabled: Boolean = true,
+  val musicStyle: MusicStyle = MusicStyle.SOFT_PIANO,
 )
 
 @Serializable
@@ -34,6 +43,14 @@ data class DifficultyStats(
   val totalGames: Int
     get() = wins + losses + draws
 }
+
+@Serializable
+data class SavedGameSlot(
+  val id: String,
+  val title: String,
+  val boardState: UltimateBoardState,
+  val savedAtMillis: Long,
+)
 
 @Serializable
 data class MatchStats(

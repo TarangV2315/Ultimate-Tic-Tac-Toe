@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +70,8 @@ import com.example.domain.model.Player
 import com.example.domain.model.SubBoardState
 import com.example.domain.model.SubBoardStatus
 import com.example.domain.model.UltimateBoardState
+import com.example.ui.gl.GlBoardBackdrop
+import com.example.ui.gl.GlBoardVisualState
 import com.example.ui.theme.LocalGameColors
 
 @Composable
@@ -94,15 +97,40 @@ fun UltimateBoardGrid(
       label = "pulse_alpha",
     )
 
+  val finishedMask =
+    remember(state.subBoards) {
+      var mask = 0
+      state.subBoards.forEachIndexed { idx, sub ->
+        if (sub.isFinished) mask = mask or (1 shl idx)
+      }
+      mask
+    }
+  val isDarkSurface = isSystemInDarkTheme() || MaterialTheme.colorScheme.background.red < 0.25f
+
   Surface(
     modifier = modifier.aspectRatio(1f),
     shape = RoundedCornerShape(18.dp),
-    color = MaterialTheme.colorScheme.surface,
+    color = Color.Transparent,
     tonalElevation = 4.dp,
-    shadowElevation = 6.dp,
+    shadowElevation = 8.dp,
     border = BorderStroke(2.5.dp, gameColors.masterDivider),
   ) {
-    Box(modifier = Modifier.fillMaxSize().padding(6.dp)) {
+    Box(modifier = Modifier.fillMaxSize()) {
+      GlBoardBackdrop(
+        visualState =
+          GlBoardVisualState(
+            isDarkTheme = isDarkSurface,
+            activeSubBoardIndex = state.activeSubBoardIndex,
+            isFreeMove = state.isFreeMove,
+            isGameOver = state.isGameOver,
+            winner = state.winner,
+            finishedMask = finishedMask,
+          ),
+        lastMove = state.lastMove,
+        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)),
+      )
+
+      Box(modifier = Modifier.fillMaxSize().padding(6.dp)) {
       Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -171,6 +199,7 @@ fun UltimateBoardGrid(
           lineColor = if (winner == Player.X) gameColors.xColor else gameColors.oColor,
         )
       }
+      }
     }
   }
 }
@@ -207,13 +236,13 @@ private fun SubBoardGrid(
 
   val bgColor =
     when {
-      subBoard.winner == Player.X -> gameColors.xContainer.copy(alpha = 0.48f)
-      subBoard.winner == Player.O -> gameColors.oContainer.copy(alpha = 0.48f)
+      subBoard.winner == Player.X -> gameColors.xContainer.copy(alpha = 0.42f)
+      subBoard.winner == Player.O -> gameColors.oContainer.copy(alpha = 0.42f)
       subBoard.status == SubBoardStatus.DRAW ->
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
-      isPlayable && isFreeMove -> gameColors.freeMoveGlow.copy(alpha = 0.09f)
-      isPlayable -> gameColors.activeBoardGlow.copy(alpha = 0.10f)
-      else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
+      isPlayable && isFreeMove -> gameColors.freeMoveGlow.copy(alpha = 0.08f)
+      isPlayable -> gameColors.activeBoardGlow.copy(alpha = 0.08f)
+      else -> Color.Transparent
     }
 
   val borderWidth = if (isPlayable) 2.2.dp else 1.dp
@@ -285,8 +314,8 @@ private fun CellTile(
   val cellBg =
     when {
       isLastMove -> gameColors.lastMoveHighlight
-      canTap -> MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
-      else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)
+      canTap -> MaterialTheme.colorScheme.surface.copy(alpha = 0.34f)
+      else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.16f)
     }
 
   val boardLabel = UltimateBoardState.gridPositionName(subBoardIndex)
@@ -393,12 +422,21 @@ fun AnimatedMarkSymbol(
 
   Canvas(modifier = modifier) {
     val strokePx = strokeWidth.toPx()
+    val haloPx = strokePx * 1.9f
+    val haloColor = color.copy(alpha = 0.22f)
     val p = progress.value
     if (player == Player.X) {
       val firstLeg = (p * 2f).coerceIn(0f, 1f)
       val secondLeg = ((p - 0.5f) * 2f).coerceIn(0f, 1f)
 
       if (firstLeg > 0f) {
+        drawLine(
+          color = haloColor,
+          start = Offset(0f, 0f),
+          end = Offset(size.width * firstLeg, size.height * firstLeg),
+          strokeWidth = haloPx,
+          cap = StrokeCap.Round,
+        )
         drawLine(
           color = color,
           start = Offset(0f, 0f),
@@ -409,6 +447,13 @@ fun AnimatedMarkSymbol(
       }
       if (secondLeg > 0f) {
         drawLine(
+          color = haloColor,
+          start = Offset(size.width, 0f),
+          end = Offset(size.width * (1f - secondLeg), size.height * secondLeg),
+          strokeWidth = haloPx,
+          cap = StrokeCap.Round,
+        )
+        drawLine(
           color = color,
           start = Offset(size.width, 0f),
           end = Offset(size.width * (1f - secondLeg), size.height * secondLeg),
@@ -417,6 +462,13 @@ fun AnimatedMarkSymbol(
         )
       }
     } else {
+      drawArc(
+        color = haloColor,
+        startAngle = -90f,
+        sweepAngle = 360f * p,
+        useCenter = false,
+        style = Stroke(width = haloPx, cap = StrokeCap.Round),
+      )
       drawArc(
         color = color,
         startAngle = -90f,

@@ -18,13 +18,19 @@ android {
     minSdk = 24
     targetSdk = 36
 
-    // Google Play Store Versioning:
-    // - versionCode MUST be a strictly increasing positive integer for every upload to Google Play Console.
-    //   Whenever replacing or updating an existing .aab bundle (internal testing, closed track, or production),
-    //   increment versionCode by at least 1 (e.g., 1 -> 2 -> 3), otherwise Play Console rejects the upload.
+    // Google Play Store Versioning & Bundle Replacement:
+    // - versionCode MUST strictly increase for every upload to Google Play Console so that
+    //   the new App Bundle (.aab) cleanly replaces/updates earlier app/bundle installs for existing users.
+    //   Supports optional Gradle property (-PappVersionCode=3) or APP_VERSION_CODE env var for CI releases.
     // - versionName follows semantic versioning (major.minor.patch) displayed to end users on Google Play.
-    versionCode = 1
-    versionName = "1.0.0"
+    versionCode =
+      providers.gradleProperty("appVersionCode").orNull?.toIntOrNull()
+        ?: System.getenv("APP_VERSION_CODE")?.toIntOrNull()
+        ?: 2
+    versionName =
+      providers.gradleProperty("appVersionName").orNull
+        ?: System.getenv("APP_VERSION_NAME")
+        ?: "1.1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -65,11 +71,12 @@ android {
     }
   }
 
-  // Configure Android App Bundle (.aab) splits for Google Play delivery optimization
+  // Configure Android App Bundle (.aab) splits and archive metadata for Google Play delivery & replacement
   bundle {
     language { enableSplit = true }
     density { enableSplit = true }
     abi { enableSplit = true }
+    storeArchive { enable = true }
   }
 
   compileOptions {
@@ -135,6 +142,8 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.kotlinx.serialization.json)
+  implementation(libs.play.app.update)
+  implementation(libs.play.app.update.ktx)
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)

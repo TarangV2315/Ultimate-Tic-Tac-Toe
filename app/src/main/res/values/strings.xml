@@ -61,6 +61,21 @@
     <string name="rules_point_4_body">Win a sub-board with 3 in a row to claim it. Win 3 sub-boards in a row on the Master Grid to win the match!</string>
     <string name="got_it">Got It</string>
 
+    <!-- Local Saved Games -->
+    <string name="cd_save_game">Save game locally</string>
+    <string name="save_game_dialog_title">Save Game Locally</string>
+    <string name="save_game_name_label">Save Name</string>
+    <string name="save_game_name_hint">Optional label (e.g. Friday Rematch)</string>
+    <string name="save_confirm">Save Locally</string>
+    <string name="game_saved_snackbar">Saved locally: %1$s</string>
+    <string name="saved_games_section_title">Local Saved Games</string>
+    <string name="saved_games_empty">No manual saves yet. Tap the save icon during any match to store a snapshot locally.</string>
+    <string name="load_saved_game">Load</string>
+    <string name="delete_saved_game">Delete save</string>
+    <string name="clear_saved_games">Clear All</string>
+    <string name="clear_saved_games_dialog_title">Delete All Saved Games?</string>
+    <string name="clear_saved_games_dialog_body">This will permanently remove all locally stored saved games and your active auto-saved match.</string>
+
     <!-- Settings Screen -->
     <string name="settings_title">Settings &amp; Stats</string>
     <string name="settings_appearance_section">Appearance</string>
@@ -71,8 +86,15 @@
     <string name="settings_dynamic_color">Material You Dynamic Color</string>
     <string name="settings_dynamic_color_desc">Adapt accent colors from your wallpaper (Android 12+)</string>
     <string name="settings_feedback_section">Audio &amp; Haptics</string>
-    <string name="settings_sound">Sound Effects</string>
-    <string name="settings_sound_desc">Play subtle tones for moves, captures, and wins</string>
+    <string name="settings_music">Background Music</string>
+    <string name="settings_music_desc">Play relaxing music during active matches</string>
+    <string name="settings_music_style">Music Genre</string>
+    <string name="music_soft_piano">Soft Piano</string>
+    <string name="music_slow_jazz">Slow Jazz</string>
+    <string name="music_off">Music Off</string>
+    <string name="cd_music_menu">Background music options</string>
+    <string name="settings_sound">Chalk &amp; Chime SFX</string>
+    <string name="settings_sound_desc">Play chalk-on-slate strokes for X/O moves and win chimes</string>
     <string name="settings_haptics">Haptic Feedback</string>
     <string name="settings_haptics_desc">Vibrate gently on cell taps and captures</string>
     <string name="settings_stats_section">Match Statistics</string>
@@ -88,5 +110,13 @@
     <string name="delete_all_data_dialog_body">This permanently deletes your in-progress game, all CPU and local match statistics, and resets all preferences to defaults. This action cannot be undone.</string>
     <string name="delete_confirm">Delete Everything</string>
     <string name="data_deleted_snackbar">All local data has been erased.</string>
-    <string name="app_version_footer">Ultimate Tic-Tac-Toe • Version %1$s</string>
+    <string name="app_updates_title">Check for App Updates</string>
+    <string name="app_updates_subtitle">v%1$s (Build %2$d) • Target Android 16 (API 36)</string>
+    <string name="app_updates_checking">Checking Google Play for updates…</string>
+    <string name="app_updates_downloading">Downloading replacement bundle…</string>
+    <string name="app_updates_ready">Update downloaded. Tap Restart to apply.</string>
+    <string name="app_updates_restart">Restart</string>
+    <string name="app_updates_up_to_date">You are running the latest version.</string>
+    <string name="app_updates_unavailable">Google Play updates unavailable offline or on non-Play installs.</string>
+    <string name="app_version_footer">Ultimate Tic-Tac-Toe • Version %1$s (%2$d) • API 36</string>
 </resources>
