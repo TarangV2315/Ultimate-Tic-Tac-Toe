@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_launcher_art_1796212498188"
+        android:drawable="@drawable/play_store_icon_1796313071094"
         android:gravity="center" />
 </layer-list>

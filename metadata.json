@@ -1,6 +1,6 @@
 {
   "name": "Ultimate Tic-Tac-Toe",
-  "description": "Strategic 2-level nested Tic-Tac-Toe game with CPU AI, local 2-player mode, and offline progress tracking.",
+  "description": "Strategic 2-level nested Tic-Tac-Toe with CPU AI and local 2-player mode.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

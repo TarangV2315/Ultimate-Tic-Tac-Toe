@@ -297,7 +297,7 @@ private fun HeroHeader() {
       border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
       Image(
-        painter = painterResource(id = R.drawable.ic_launcher_art_1796212498188),
+        painter = painterResource(id = R.drawable.play_store_icon_1796313071094),
         contentDescription = stringResource(R.string.cd_app_emblem),
         contentScale = ContentScale.Crop,
         modifier = Modifier.size(68.dp).clip(RoundedCornerShape(18.dp)),

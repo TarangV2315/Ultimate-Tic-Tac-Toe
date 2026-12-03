@@ -17,6 +17,7 @@ import com.example.ui.GameUiAction
 import com.example.ui.UltimateTttUiState
 import com.example.ui.screens.GameBoardScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.PrivacyPolicyScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.update.AppUpdateUiStatus
 import kotlinx.serialization.Serializable
@@ -26,6 +27,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object GameRoute
 
 @Serializable data object SettingsRoute
+
+@Serializable data object PrivacyPolicyRoute
 
 @Composable
 fun AppNavGraph(
@@ -80,6 +83,15 @@ fun AppNavGraph(
         appUpdateStatus = appUpdateStatus,
         onCheckForUpdates = onCheckForUpdates,
         onCompleteUpdate = onCompleteUpdate,
+        onOpenPrivacyPolicy = {
+          navController.navigate(PrivacyPolicyRoute) { launchSingleTop = true }
+        },
+        onNavigateBack = { navController.popBackStack() },
+      )
+    }
+
+    composable<PrivacyPolicyRoute> {
+      PrivacyPolicyScreen(
         onNavigateBack = { navController.popBackStack() },
       )
     }

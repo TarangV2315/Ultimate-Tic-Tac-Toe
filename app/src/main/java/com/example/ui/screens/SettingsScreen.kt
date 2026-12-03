@@ -1,10 +1,6 @@
 package com.example.ui.screens
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Shield
@@ -61,7 +57,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -85,9 +80,9 @@ fun SettingsScreen(
   appUpdateStatus: AppUpdateUiStatus = AppUpdateUiStatus.Idle,
   onCheckForUpdates: () -> Unit = {},
   onCompleteUpdate: () -> Unit = {},
+  onOpenPrivacyPolicy: () -> Unit = {},
   onNavigateBack: () -> Unit,
 ) {
-  val context = LocalContext.current
   val scope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
   val prefs = uiState.preferences
@@ -95,7 +90,6 @@ fun SettingsScreen(
   var showOfflinePrivacyDialog by remember { mutableStateOf(false) }
   var showDeleteConfirmDialog by remember { mutableStateOf(false) }
 
-  val privacyUrl = stringResource(R.string.privacy_policy_url)
   val dataDeletedMsg = stringResource(R.string.data_deleted_snackbar)
 
   if (showOfflinePrivacyDialog) {
@@ -281,7 +275,7 @@ fun SettingsScreen(
             modifier =
               Modifier.fillMaxWidth()
                 .heightIn(min = 52.dp)
-                .clickable { openPrivacyPolicy(context, privacyUrl) }
+                .clickable { onOpenPrivacyPolicy() }
                 .padding(vertical = 4.dp)
                 .testTag("privacy_policy_button"),
             verticalAlignment = Alignment.CenterVertically,
@@ -310,7 +304,7 @@ fun SettingsScreen(
               }
             }
             Icon(
-              imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+              imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
               contentDescription = null,
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -553,16 +547,5 @@ private fun DifficultyStatRow(label: String, stats: DifficultyStats) {
       style = MaterialTheme.typography.labelMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-  }
-}
-
-private fun openPrivacyPolicy(context: Context, url: String) {
-  val uri = Uri.parse(url)
-  runCatching {
-    CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, uri)
-  }.onFailure {
-    runCatching {
-      context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-    }
   }
 }
